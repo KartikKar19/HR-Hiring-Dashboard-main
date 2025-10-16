@@ -1,0 +1,5 @@
+{
+  "name": "AI Resume Scanner",
+  "description": "An AI-powered application to scan, analyze, and get suggestions for resumes based on job descriptions, featuring a dynamic bento-box dashboard.",
+  "requestFramePermissions": []
+}
