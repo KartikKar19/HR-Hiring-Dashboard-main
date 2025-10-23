@@ -1,19 +1,11 @@
-# AI Resume Scanner
-
-An intelligent, AI-powered web application designed to streamline the recruitment process by analyzing, scoring, and providing detailed feedback on resumes.
-
-**Made by Kartik Kar - 22BCE0224**
-
----
-
 ## ✨ Features
 
--   **🤖 AI-Powered Resume Analysis:** Upload a resume and job description for a comprehensive evaluation powered by the Google Gemini API.
--   **📊 Detailed Feedback & Scoring:** Get an overall score and a breakdown across key categories like ATS compatibility, Tone & Style, Content, and more.
--   **💡 AI Suggestions Generator:** Receive targeted recommendations on how to improve a resume for a specific role.
+-   **🤖 Advanced AI-Powered Resume Analysis:** Upload a resume and job description for a comprehensive evaluation utilizing **Role-Based Prompt Engineering** and the Google Gemini API.
+-   **📊 Detailed Feedback & Structured Scoring:** Get a reliable overall score and a breakdown across key categories like ATS compatibility, Tone & Style, Content, and more, guaranteed by a **strict JSON output schema**.
+-   **💡 Personalized AI Suggestions Generator:** Receive targeted, actionable recommendations on how to improve a resume for a specific role.
 -   **🚀 Bulk Resume Scanner:** Analyze multiple resumes simultaneously to generate a ranked list of the most suitable candidates for a job opening.
--   **🎨 Interactive Dashboard:** A modern, engaging "Magic Bento" dashboard for easy navigation and a great user experience.
 -   **📈 Analytics View:** Visualize the performance and score distribution of all scanned resumes with interactive charts.
+-   **💾 Stable Local Storage:** Resume analysis results are efficiently stored locally in your browser, preventing previous storage quota issues.
 -   **🔐 Secure & Private:** Features a simulated authentication flow. All resume data is processed and stored locally in your browser for privacy.
 -   **📱 Fully Responsive:** The application is designed to work seamlessly on both desktop and mobile devices.
 
@@ -27,39 +19,35 @@ An intelligent, AI-powered web application designed to streamline the recruitmen
 -   **Charts:** Recharts
 -   **Build Tool:** Vite
 
-## 🤖 LLM Prompts
+## 🤖 LLM Prompting Strategy
 
-This application utilizes the Google Gemini API for its core AI functionalities. Below are the prompts used to interact with the model.
+This application leverages industry-leading prompt engineering techniques (Role-Based Instructions, Clear Goals, and Constraints) to maximize the quality and reliability of the Gemini API outputs.
 
-### 1. Resume Analysis (Used for Single & Bulk Scanning)
+### 1. Resume Analysis (Core Structured Output)
 
-This is the core prompt used to analyze a resume against a specific job description. The goal is to get a detailed, structured JSON object as a response, which is then used to populate the results page. The shortlisting feature is not a separate prompt; it's a client-side filter that shows candidates who scored 80 or higher based on the "overallScore" from this analysis.
+This prompt is designed for the highest reliability by enforcing a predictable output structure.
 
-**Prompt:**
-> "Analyze this resume for the job of `[Job Title]`. Job description: `[Job Description]`. Provide a detailed critique covering ATS score, content, tone, structure, and skills. Provide scores for each category and an overall score."
+**Strategy: Role & JSON Schema Enforcement**
 
--   `[Job Title]` and `[Job Description]` are dynamically inserted based on user input.
--   This text prompt is sent to the Gemini API along with the candidate's resume file and a strict `responseSchema` that forces the model to return its analysis in a predictable JSON format.
+| Element | Instruction |
+| :--- | :--- |
+| **Role** | "You are an expert HR Analyst and AI Recruiter specialized in Applicant Tracking Systems (ATS)." |
+| **Goal** | "Meticulously analyze the provided candidate's resume against the Job Description (JD) to produce a structured, detailed critique and a score breakdown." |
+| **Constraint** | **Strict JSON Schema** enforced using `responseSchema` and `responseMimeType: 'application/json'`. |
 
----
+**Prompt Summary:**
+> The prompt provides the LLM with a professional role, the job details, and specific instructions to generate scores (0-100) for Overall, ATS, Tone & Style, Content, Structure, and Skills. It mandates a JSON output containing actionable 'good' and 'improve' tips for each category.
 
-### 2. AI Suggestions Generator
+### 2. AI Suggestions Generator (Actionable Guidance)
 
-This feature has two variations depending on whether the user provides their current resume for context.
+This feature dynamically shifts between giving general best-practice advice or targeted personal feedback.
 
-**A) Generating suggestions *without* a resume:**
+**Strategy: Context-Aware Advice**
 
-This prompt is used when the user only provides a job title and description. It asks for general advice on how to tailor a resume for that specific role.
-
-**Prompt:**
-> "Provide actionable suggestions to improve a resume for the job of `[Job Title]`. Job description: `[Job Description]`. Focus on keywords, action verbs, and quantifying achievements."
-
-**B) Generating suggestions *with* a resume:**
-
-When a user uploads their resume, the prompt is adjusted to be more personalized, asking the AI to give feedback based on the provided document.
-
-**Prompt:**
-> "Based on the provided resume, give suggestions to improve it for the job of `[Job Title]`. Job description: `[Job Description]`."
+| Variation | Role & Focus | Dynamic Prompt Summary |
+| :--- | :--- | :--- |
+| **A) Generating *without* a Resume (General)** | **Role:** Professional Career Coach. **Focus:** Keywords, Structure, and General Best Practices. | The prompt asks for the top 5 essential keywords, the ideal resume structure, and 5-7 actionable steps focused on quantification and avoiding common pitfalls for the specified role. |
+| **B) Generating *with* a Resume (Personalized)** | **Role:** Professional Career Coach and Resume Editor. **Focus:** Direct critique and personalized optimization. | The prompt asks the model to critique the **3 biggest weaknesses** in the *provided resume's* alignment with the JD, followed by 5-7 bulleted suggestions on keyword integration, quantification, and stronger action verbs. |
 
 ## 🚀 Getting Started
 
@@ -69,7 +57,7 @@ Follow these instructions to get the project up and running on your local machin
 
 -   [Node.js](https://nodejs.org/) (version 18.x or later recommended)
 -   [npm](https://www.npmjs.com/) (which comes bundled with Node.js)
--   **Google Gemini API Key:** The application requires a Google Gemini API key to be available as an environment variable named `API_KEY`. The execution environment must be configured to provide this key to the application.
+-   **Google Gemini API Key:** The application requires a Google Gemini API key to be available as an environment variable named `GEMINI_API_KEY` in a local `.env` file.
 
 ### Installation & Setup
 
@@ -86,13 +74,18 @@ Follow these instructions to get the project up and running on your local machin
     cd ai-resume-scanner
     ```
 
-3.  **Install dependencies:**
-    This command will install all the necessary packages defined in `package.json`.
+3.  **Create and Configure the `.env` file:**
+    Create a new file named `.env` in the project's root directory and add your API key:
+    ```bash
+    GEMINI_API_KEY="YOUR_ACTUAL_GEMINI_API_KEY_HERE"
+    ```
+
+4.  **Install dependencies:**
     ```bash
     npm install
     ```
 
-4.  **Run the development server:**
+5.  **Run the development server:**
     This command starts the Vite development server. The application will typically be available at `http://localhost:5173`.
 
     ```bash
