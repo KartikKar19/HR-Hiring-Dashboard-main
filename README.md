@@ -136,37 +136,38 @@ Follow these instructions to get the project up and running on your local machin
 
 The project follows a standard React application structure, organized for clarity and maintainability.
 
-```
+```tree
 .
 ├── .gitignore
 ├── App.tsx
 ├── README.md
-├── components
-│   ├── auth
+├── components/
+│   ├── auth/
 │   │   ├── LiquidEther.tsx
+|   |   |── LiquidEther.css
 │   │   └── LoginSignup.tsx
-│   ├── dashboard
+│   ├── dashboard/
 │   │   ├── MagicBento.tsx
 │   │   └── ResumeCard.tsx
-│   ├── results
+│   ├── results/
 │   │   ├── ATS.tsx
 │   │   ├── Accordion.tsx
 │   │   ├── Details.tsx
 │   │   └── ScoreBadge.tsx
-│   └── shared
+│   └── shared/
 │       ├── FileUploader.tsx
 │       ├── Navbar.tsx
 │       └── ScoreCircle.tsx
-├── context
+├── context/
 │   └── AppContext.tsx
-├── hooks
+├── hooks/
 │   └── useLocalStorage.ts
 ├── index.html
 ├── index.tsx
 ├── metadata.json
 ├── package-lock.json
 ├── package.json
-├── pages
+├── pages/
 │   ├── AnalyticsPage.tsx
 │   ├── AuthPage.tsx
 │   ├── BulkScannerPage.tsx
@@ -176,11 +177,11 @@ The project follows a standard React application structure, organized for clarit
 │   ├── ResumeScannerPage.tsx
 │   ├── ShortlistedPage.tsx
 │   └── SuggestionsGeneratorPage.tsx
-├── services
+├── services/
 │   └── geminiService.ts
 ├── tsconfig.json
 ├── types.ts
-├── utils
+|── .env
+├── utils/
 │   └── utils.ts
 └── vite.config.ts
-```
