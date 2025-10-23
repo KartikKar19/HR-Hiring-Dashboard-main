@@ -1,13 +1,24 @@
+# AI Resume Scanner
+
+An intelligent, AI-powered web application designed to streamline the recruitment process by analyzing, scoring, and providing detailed feedback on resumes.
+
+**Made by Kartik Kar - 22BCE0224**
+
+---
+
 ## ✨ Features
 
 -   **🤖 Advanced AI-Powered Resume Analysis:** Upload a resume and job description for a comprehensive evaluation utilizing **Role-Based Prompt Engineering** and the Google Gemini API.
 -   **📊 Detailed Feedback & Structured Scoring:** Get a reliable overall score and a breakdown across key categories like ATS compatibility, Tone & Style, Content, and more, guaranteed by a **strict JSON output schema**.
 -   **💡 Personalized AI Suggestions Generator:** Receive targeted, actionable recommendations on how to improve a resume for a specific role.
 -   **🚀 Bulk Resume Scanner:** Analyze multiple resumes simultaneously to generate a ranked list of the most suitable candidates for a job opening.
+-   **🎨 Interactive Dashboard:** A modern, engaging "Magic Bento" dashboard for easy navigation and a great user experience.
 -   **📈 Analytics View:** Visualize the performance and score distribution of all scanned resumes with interactive charts.
 -   **💾 Stable Local Storage:** Resume analysis results are efficiently stored locally in your browser, preventing previous storage quota issues.
 -   **🔐 Secure & Private:** Features a simulated authentication flow. All resume data is processed and stored locally in your browser for privacy.
 -   **📱 Fully Responsive:** The application is designed to work seamlessly on both desktop and mobile devices.
+
+---
 
 ## 🛠️ Tech Stack
 
@@ -19,21 +30,36 @@
 -   **Charts:** Recharts
 -   **Build Tool:** Vite
 
+---
+
 ## 🤖 LLM Prompting Strategy
 
-This application leverages industry-leading prompt engineering techniques (Role-Based Instructions, Clear Goals, and Constraints) to maximize the quality and reliability of the Gemini API outputs.
+This application leverages industry-leading prompt engineering techniques (**Role-Based Instructions, Clear Goals, and Constraints**) to maximize the quality and reliability of the Gemini API outputs.
+
+The model used is `gemini-2.5-flash`.
 
 ### 1. Resume Analysis (Core Structured Output)
 
-This prompt is designed for the highest reliability by enforcing a predictable output structure.
+This prompt is used for both Single and Bulk Scanning and is constrained by a strict JSON schema to ensure predictable data extraction.
 
-**Strategy: Role & JSON Schema Enforcement**
+PROMPT FOR Resume Scanner Service
+'''
+```markdown
+You are an expert HR Analyst and AI Recruiter specialized in Applicant Tracking Systems (ATS).
 
-| Element | Instruction |
-| :--- | :--- |
-| **Role** | "You are an expert HR Analyst and AI Recruiter specialized in Applicant Tracking Systems (ATS)." |
-| **Goal** | "Meticulously analyze the provided candidate's resume against the Job Description (JD) to produce a structured, detailed critique and a score breakdown." |
-| **Constraint** | **Strict JSON Schema** enforced using `responseSchema` and `responseMimeType: 'application/json'`. |
+**GOAL:** You must meticulously analyze the provided candidate's resume against the Job Description (JD) to produce a structured, detailed critique and a score breakdown.
+
+**JOB DETAILS:**
+- **Job Title:** "[Job Title]"
+- **Job Description:** "[Job Description]"
+
+**INSTRUCTIONS:**
+1. **ATS Score:** Evaluate the resume's format, keyword matching, and structure compliance for an automated system.
+2. **Category Scores (0-100):** Assign and justify a score for Overall, ATS, Tone & Style, Content, Structure, and Skills.
+3. **Critique:** For each category, provide specific, actionable tips, labeling each as either 'good' (a strength) or 'improve' (a weakness) to match the required JSON schema.
+
+**CRITICAL CONSTRAINT:** Your entire response **MUST** be a valid JSON object that strictly follows the provided responseSchema. Do not include any text outside of the JSON.
+'''
 
 **Prompt Summary:**
 > The prompt provides the LLM with a professional role, the job details, and specific instructions to generate scores (0-100) for Overall, ATS, Tone & Style, Content, Structure, and Skills. It mandates a JSON output containing actionable 'good' and 'improve' tips for each category.
@@ -43,11 +69,24 @@ This prompt is designed for the highest reliability by enforcing a predictable o
 This feature dynamically shifts between giving general best-practice advice or targeted personal feedback.
 
 **Strategy: Context-Aware Advice**
+PROMPT FOR Suggestions Generator Service
+'''
+You are a professional Career Coach and Resume Editor.
 
-| Variation | Role & Focus | Dynamic Prompt Summary |
-| :--- | :--- | :--- |
-| **A) Generating *without* a Resume (General)** | **Role:** Professional Career Coach. **Focus:** Keywords, Structure, and General Best Practices. | The prompt asks for the top 5 essential keywords, the ideal resume structure, and 5-7 actionable steps focused on quantification and avoiding common pitfalls for the specified role. |
-| **B) Generating *with* a Resume (Personalized)** | **Role:** Professional Career Coach and Resume Editor. **Focus:** Direct critique and personalized optimization. | The prompt asks the model to critique the **3 biggest weaknesses** in the *provided resume's* alignment with the JD, followed by 5-7 bulleted suggestions on keyword integration, quantification, and stronger action verbs. |
+**GOAL:** Provide personalized, actionable advice to optimize the provided resume for the specific job opening.
+
+**JOB DETAILS:**
+- **Job Title:** "[Job Title]"
+- **Job Description:** "[Job Description]"
+
+**INSTRUCTIONS:**
+1. **Critique:** Start by identifying the 3 biggest weaknesses in the current resume's alignment with the JD.
+2. **Optimization Plan:** Provide 5-7 clear, bulleted suggestions focusing on:
+    * Keyword integration: Mentioning missing or weak keywords from the JD.
+    * Quantification: How to convert passive duties into quantified achievements (e.g., "managed projects" to "led 3 projects, saving $X").
+    * Action Verbs: Recommending stronger industry-specific action verbs.
+3. **Tone:** Maintain a positive, professional, and encouraging tone.
+'''
 
 ## 🚀 Getting Started
 
