@@ -71,7 +71,7 @@ const SuggestionsGeneratorPage: React.FC = () => {
           {suggestions && (
             <div className="mt-12 text-left bg-gray-800/50 p-6 rounded-xl border border-white/10">
               <h2 className="text-2xl font-bold mb-4">AI Suggestions</h2>
-              <div className="prose prose-invert max-w-none whitespace-pre-wrap">{suggestions}</div>
+              <div className="prose prose-invert max-w-none">{suggestions}</div>
             </div>
           )}
         </div>

@@ -56,7 +56,6 @@ const ResultsPage: React.FC = () => {
             <div className="flex flex-col lg:flex-row w-full max-w-screen-2xl mx-auto">
                 <section className="w-full lg:w-1/3 lg:h-screen lg:sticky top-0 p-8 flex items-center justify-center">
                     <div className="w-full h-full max-h-[85vh] p-2 bg-white/10 rounded-2xl border border-white/20 shadow-2xl">
-                        {/* As rendering a PDF is complex, we'll use a placeholder or an image */}
                          <div className="w-full h-full bg-gray-700 rounded-lg flex flex-col items-center justify-center p-4">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -72,7 +71,6 @@ const ResultsPage: React.FC = () => {
                     <p className="text-lg text-gray-400 mb-8">{`For: ${resume.jobTitle}`}</p>
                     <div className="flex flex-col gap-8">
                         <Summary feedback={resume.feedback} />
-                        {/* Fix: Changed prop 'suggestions' to 'tips' to match the ATS component's props. */}
                         <ATS score={resume.feedback.ATS.score} tips={resume.feedback.ATS.tips} />
                         <Details feedback={resume.feedback} />
                     </div>

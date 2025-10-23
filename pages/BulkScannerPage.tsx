@@ -21,13 +21,6 @@ const BulkScannerPage: React.FC = () => {
         if (error && selectedFiles.length > 0) setError('');
     };
 
-    const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = error => reject(error);
-    });
-
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (files.length === 0) {
@@ -50,7 +43,6 @@ const BulkScannerPage: React.FC = () => {
             try {
                 setStatusText(`Analyzing ${file.name} (${i + 1} of ${files.length})...`);
                 const feedback = await analyzeResume(file, jobTitle, jobDescription);
-                const base64Image = await toBase64(file);
                 
                 const newResume = {
                     id: generateUUID(),
@@ -58,7 +50,6 @@ const BulkScannerPage: React.FC = () => {
                     jobTitle,
                     jobDescription,
                     feedback,
-                    base64Image,
                     fileName: file.name,
                     fileSize: file.size,
                 };
@@ -67,7 +58,6 @@ const BulkScannerPage: React.FC = () => {
                 newResults.push(newResume);
             } catch (err) {
                 console.error(`Failed to process ${file.name}:`, err);
-                // Optionally add failed files to a separate list to show the user
             }
         }
         

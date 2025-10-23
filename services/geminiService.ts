@@ -1,4 +1,3 @@
-
 import { GoogleGenAI, Type, GenerateContentResponse } from "@google/genai";
 import { Resume, Feedback } from '../types';
 
@@ -52,7 +51,6 @@ const mockFeedback: Feedback = {
     ]
   }
 };
-
 
 const resumeFeedbackSchema = {
     type: Type.OBJECT,
@@ -165,7 +163,22 @@ export const analyzeResume = async (
     };
 
     const textPart = {
-        text: `Analyze this resume for the job of "${jobTitle}". Job description: "${jobDescription}". Provide a detailed critique covering ATS score, content, tone, structure, and skills. Provide scores for each category and an overall score.`,
+        text: `
+            You are an expert HR Analyst and AI Recruiter specialized in Applicant Tracking Systems (ATS).
+            
+            **GOAL:** You must meticulously analyze the provided candidate's resume against the Job Description (JD) to produce a structured, detailed critique and a score breakdown.
+            
+            **JOB DETAILS:**
+            - **Job Title:** "${jobTitle}"
+            - **Job Description:** "${jobDescription}"
+            
+            **INSTRUCTIONS:**
+            1. **ATS Score:** Evaluate the resume's format, keyword matching, and structure compliance for an automated system.
+            2. **Category Scores (0-100):** Assign and justify a score for Overall, ATS, Tone & Style, Content, Structure, and Skills.
+            3. **Critique:** For each category, provide specific, actionable tips, labeling each as either 'good' (a strength) or 'improve' (a weakness) to match the required JSON schema.
+            
+            **CRITICAL CONSTRAINT:** Your entire response **MUST** be a valid JSON object that strictly follows the provided responseSchema. Do not include any text outside of the JSON.
+        `,
     };
 
     try {
@@ -178,6 +191,15 @@ export const analyzeResume = async (
             },
         });
         
+        const usage = response.usageMetadata;
+        if (usage) {
+            console.log('--- RESUME ANALYSIS TOKEN USAGE ---');
+            console.log(`Prompt Tokens (Input): ${usage.promptTokenCount}`);
+            console.log(`Response Tokens (Output): ${usage.candidatesTokenCount}`);
+            console.log(`Total Tokens: ${usage.totalTokenCount}`);
+            console.log('-----------------------------------');
+        }
+
         const feedbackText = response.text;
         const feedback = JSON.parse(feedbackText);
         return feedback as Feedback;
@@ -197,7 +219,43 @@ export const generateSuggestions = async (
     }
     
     const parts = [];
-    let prompt = `Provide actionable suggestions to improve a resume for the job of "${jobTitle}". Job description: "${jobDescription}". Focus on keywords, action verbs, and quantifying achievements.`;
+    let prompt = '';
+
+    const generalPrompt = `
+        You are a professional Career Coach and Resume Editor.
+
+        **GOAL:** Provide a set of actionable, general guidelines for a candidate to build or tailor a resume for the job of "${jobTitle}".
+
+        **JOB DETAILS:**
+        - **Job Title:** "${jobTitle}"
+        - **Job Description:** "${jobDescription}"
+
+        **INSTRUCTIONS:**
+        1. **Keywords:** List the top 5 essential keywords/phrases from the Job Description that must be included.
+        2. **Action Plan:** Provide 5-7 clear, bulleted suggestions focusing on:
+            * Targeted Content: What type of projects/experience to highlight.
+            * Quantification: The type of metrics/achievements that are most valuable for this role.
+            * Common Pitfalls: Two things to avoid on a resume for this specific job.
+        3. **Output:** Format your response clearly using markdown headings and bullet points.
+    `;
+    
+    const personalizedPrompt = `
+        You are a professional Career Coach and Resume Editor.
+
+        **GOAL:** Provide personalized, actionable advice to optimize the provided resume for the specific job opening.
+
+        **JOB DETAILS:**
+        - **Job Title:** "${jobTitle}"
+        - **Job Description:** "${jobDescription}"
+
+        **INSTRUCTIONS:**
+        1. **Critique:** Start by identifying the 3 biggest weaknesses in the current resume's alignment with the JD.
+        2. **Optimization Plan:** Provide 5-7 clear, bulleted suggestions focusing on:
+            * Keyword integration: Mentioning missing or weak keywords from the JD.
+            * Quantification: How to convert passive duties into quantified achievements (e.g., "managed projects" to "led 3 projects, saving $X").
+            * Action Verbs: Recommending stronger industry-specific action verbs.
+        3. **Tone:** Maintain a positive, professional, and encouraging tone.
+    `;
 
     if (resumeFile) {
         const base64Data = (await toBase64(resumeFile)).split(',')[1];
@@ -208,7 +266,9 @@ export const generateSuggestions = async (
             },
         };
         parts.push(resumePart);
-        prompt = `Based on the provided resume, give suggestions to improve it for the job of "${jobTitle}". Job description: "${jobDescription}".`;
+        prompt = personalizedPrompt; 
+    } else {
+        prompt = generalPrompt;
     }
 
     parts.push({ text: prompt });
@@ -218,6 +278,15 @@ export const generateSuggestions = async (
             model: 'gemini-2.5-flash',
             contents: { parts: parts },
         });
+
+        const usage = response.usageMetadata;
+        if (usage) {
+            console.log('--- SUGGESTIONS TOKEN USAGE ---');
+            console.log(`Prompt Tokens (Input): ${usage.promptTokenCount}`);
+            console.log(`Response Tokens (Output): ${usage.candidatesTokenCount}`);
+            console.log(`Total Tokens: ${usage.totalTokenCount}`);
+            console.log('-------------------------------');
+        }
 
         return response.text;
     } catch (error) {

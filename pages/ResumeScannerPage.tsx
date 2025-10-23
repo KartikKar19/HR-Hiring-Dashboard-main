@@ -20,13 +20,6 @@ const ResumeScannerPage: React.FC = () => {
     if(error && selectedFile) setError('');
   };
 
-  const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = error => reject(error);
-  });
-
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!file) {
@@ -46,14 +39,12 @@ const ResumeScannerPage: React.FC = () => {
       const feedback = await analyzeResume(file, jobTitle, jobDescription);
       
       setStatusText('Processing results...');
-      const base64Image = await toBase64(file); // A placeholder, in a real app this would be a proper image render.
       const newResume = {
         id: generateUUID(),
         companyName,
         jobTitle,
         jobDescription,
         feedback,
-        base64Image,
         fileName: file.name,
         fileSize: file.size,
       };

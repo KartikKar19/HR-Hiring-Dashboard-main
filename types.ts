@@ -31,7 +31,6 @@ export interface Resume {
   jobTitle: string;
   jobDescription: string;
   feedback: Feedback;
-  base64Image: string;
   fileName: string;
   fileSize: number;
 }

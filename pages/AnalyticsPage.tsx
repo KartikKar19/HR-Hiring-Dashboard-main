@@ -8,8 +8,8 @@ const AnalyticsPage: React.FC = () => {
 
   const scoreData = resumes.map(r => ({
     name: r.jobTitle.substring(0, 15) || 'Resume',
-    score: r.feedback.overallScore,
-    ats: r.feedback.ATS.score,
+    score: r.feedback?.overallScore || 0,
+    ats: r.feedback?.ATS?.score || 0,
   }));
 
   const scoreDistribution = [
