@@ -125,7 +125,7 @@ Follow these instructions to get the project up and running on your local machin
     ```
 
 5.  **Run the development server:**
-    This command starts the Vite development server. The application will typically be available at `http://localhost:5173`.
+    This command starts the Vite development server. The application will typically be available at `http://localhost:3000`.
 
     ```bash
     npm run dev
