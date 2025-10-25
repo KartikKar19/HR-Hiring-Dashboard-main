@@ -42,6 +42,7 @@ The model used is `gemini-2.5-flash`.
 
 This prompt is used for both Single and Bulk Scanning and is constrained by a strict JSON schema to ensure predictable data extraction.
 
+
 PROMPT FOR Resume Scanner Service
 '''
 ```markdown
